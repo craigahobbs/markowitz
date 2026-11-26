@@ -76,6 +76,18 @@ function markowitzCompareDescending(a, b):
 endfunction
 
 
+# The months a run's analysis period needs beyond its number of stocks. Each stock's monthly returns are measured
+# about their trend, which takes two degrees of freedom from the months - with fewer months, the stocks' covariance
+# matrix is singular.
+markowitzRunMonthsExtra = 2
+
+
+# Get the most stocks a run can have for the months in its analysis period
+function markowitzRunStocksMax(months):
+    return months - markowitzRunMonthsExtra
+endfunction
+
+
 # Select a run's stocks - the stocks, not excluded, with prices from the analysis period's start month (the month
 # before its first month) to its end month. The stocks are a map of symbol to stock summary ("firstMonth" and
 # "lastMonth"). The end month index defaults to the stocks' (not excluded) default end month. Returns {"endIndex":

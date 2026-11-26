@@ -39,6 +39,10 @@ markowitzRunFormDefault = { \
 markowitzRunMonthsMin = 6
 markowitzRunMonthsMax = 600
 
+# The months per stock of a run's recommended analysis period - with fewer, the stocks' covariance is estimated from
+# too few months, and the portfolios' risk is unreliable
+markowitzRunMonthsPerStock = 2
+
 
 # The new run page - the handlers re-render it with the stocks and groups
 async function markowitzNewRunPage(args, form, message, selecting, stocks, groups):
@@ -145,7 +149,8 @@ async function markowitzNewRunPage(args, form, message, selecting, stocks, group
     )})
     markdownPrint( \
         'Stocks without a price for every month of the analysis period are excluded from the run. A run needs at least', \
-        'as many months as stocks.', \
+        markowitzRunMonthsExtra + ' more months than stocks - at least ' + markowitzRunMonthsPerStock + \
+            ' times as many months as stocks are recommended.', \
         '' \
     )
 
@@ -180,10 +185,11 @@ function markowitzGroupFind(groups, name):
 endfunction
 
 
-# Compute a run's minimum analysis period months - the fewest months for which the stocks with a price for every month
-# are no more than the months (more months exclude more stocks). The end month index defaults to the last month for
-# which every stock has a price. Returns {"months": months, "count": stockCount} - the months are null if more than
-# the maximum, and the count is the stocks with a price for every month.
+# Compute a run's minimum and recommended analysis period months - the fewest months for which the stocks with a price
+# for every month are no more than a run can have, and no more than recommended (more months exclude more stocks). The
+# end month index defaults to the last month for which every stock has a price. Returns {"months": months, "count":
+# stockCount, "recommended": months, "recommendedCount": stockCount} - the months are null if more than the maximum,
+# and each count is the stocks with a price for every one of its months (the maximum months, if they're null).
 function markowitzRunMinimumMonths(symbols, stockMap, endIndex):
     endIndex = if(endIndex != null, endIndex, markowitzRunEndIndex(symbols, stockMap))
 
@@ -197,20 +203,33 @@ function markowitzRunMinimumMonths(symbols, stockMap, endIndex):
     endfor
     arraySort(priceMonths)
 
-    # Find the fewest months with no more stocks than months
+    # Find the fewest months with no more stocks than a run can have, and the fewest (no fewer than the minimum) with
+    # no more than recommended
+    minimumMonths = null
+    minimumCount = null
+    recommendedMonths = null
     ixPriceMonths = 0
     months = markowitzRunMonthsMin
-    while months <= markowitzRunMonthsMax:
+    while months <= markowitzRunMonthsMax && recommendedMonths == null:
         while ixPriceMonths < arrayLength(priceMonths) && arrayGet(priceMonths, ixPriceMonths) < months:
             ixPriceMonths = ixPriceMonths + 1
         endwhile
         count = arrayLength(priceMonths) - ixPriceMonths
-        if count <= months:
-            return {'months': months, 'count': count}
+        if minimumMonths == null && count <= markowitzRunStocksMax(months):
+            minimumMonths = months
+            minimumCount = count
+        endif
+        if minimumMonths != null && count * markowitzRunMonthsPerStock <= months:
+            recommendedMonths = months
         endif
         months = months + 1
     endwhile
-    return {'months': null, 'count': count}
+    return { \
+        'months': minimumMonths, \
+        'count': if(minimumMonths != null, minimumCount, count), \
+        'recommended': recommendedMonths, \
+        'recommendedCount': count \
+    }
 endfunction
 
 
@@ -227,28 +246,41 @@ function markowitzGroupMissingText(group, stocks):
 endfunction
 
 
-# The stock group's minimum analysis period Markdown text
+# The stock group's minimum, and recommended, analysis period Markdown text
 function markowitzGroupMinimumText(group, stocks, endIndex):
     symbols = objectGet(group, 'symbols')
     minimum = markowitzRunMinimumMonths(symbols, markowitzStockMap(stocks), endIndex)
     months = objectGet(minimum, 'months')
     count = objectGet(minimum, 'count')
+    needsText = 'a run needs at least ' + markowitzRunMonthsExtra + ' more months than stocks'
     if months == null:
         return '**Note:** This group can\'t be run - ' + count + ' of its ' + arrayLength(symbols) + ' stocks have prices ' + \
-            'for ' + markowitzRunMonthsMax + ' months (the most a run can have), and a run can\'t have more stocks than ' + \
-            'months. Exclude at least ' + (count - markowitzRunMonthsMax) + ' more stocks to run it.'
+            'for ' + markowitzRunMonthsMax + ' months (the most a run can have), and ' + needsText + '. Exclude at least ' + \
+            (count - markowitzRunStocksMax(markowitzRunMonthsMax)) + ' more stocks to run it.'
     elif count < 2:
         return '**Note:** Fewer than two of the group\'s stocks have prices - ' + \
             argsLink(markowitzArguments, 'update the stocks', {'page': 'group', 'group': objectGet(group, 'name')}, true) + '.'
     endif
-    return '**Minimum analysis period:** ' + months + ' months - a run can\'t have more stocks than months, and ' + \
-        count + ' of the group\'s ' + arrayLength(symbols) + ' stocks have prices for ' + months + ' months.'
+    text = '**Minimum analysis period:** ' + months + ' months - ' + needsText + ', and ' + count + ' of the group\'s ' + \
+        arrayLength(symbols) + ' stocks have prices for ' + months + ' months.'
+
+    # The recommended analysis period, if it's longer
+    recommended = objectGet(minimum, 'recommended')
+    recommendedCount = objectGet(minimum, 'recommendedCount')
+    recommendedText = 'at least ' + markowitzRunMonthsPerStock + ' times as many months as stocks, for more reliable risk estimates'
+    if recommended == null:
+        return text + ' **Recommended:** exclude stocks - ' + recommendedText + ', and ' + recommendedCount + \
+            ' stocks have prices for ' + markowitzRunMonthsMax + ' months (the most a run can have).'
+    elif recommended > months:
+        return text + ' **Recommended:** ' + recommended + ' months, with ' + recommendedCount + ' stocks - ' + recommendedText + '.'
+    endif
+    return text
 endfunction
 
 
 # Update a run form's excluded stocks (the group's stocks without a price for every month of the analysis period), in
-# place. If "selected" is true (the group was selected), also set the months to the group's minimum, and an empty name
-# (or another group's name) to the group's name.
+# place. If "selected" is true (the group was selected), also set the months to the group's recommended months (the
+# maximum, if there are none), and an empty name (or another group's name) to the group's name.
 function markowitzRunFormUpdate(form, stocks, groups, selected):
     group = markowitzGroupFind(groups, objectGet(form, 'group'))
     if group == null:
@@ -259,13 +291,13 @@ function markowitzRunFormUpdate(form, stocks, groups, selected):
     endIndex = markowitzMonthIndex(stringTrim(objectGet(form, 'endMonth')))
     months = numberParseInt(objectGet(form, 'months'))
 
-    # The selected group's name and minimum months
+    # The selected group's name and recommended months
     if selected:
         name = stringTrim(objectGet(form, 'name'))
         if name == '' || markowitzGroupFind(groups, name) != null:
             objectSet(form, 'name', objectGet(group, 'name'))
         endif
-        months = objectGet(markowitzRunMinimumMonths(symbols, stockMap, endIndex), 'months')
+        months = objectGet(markowitzRunMinimumMonths(symbols, stockMap, endIndex), 'recommended')
         months = if(months != null, months, markowitzRunMonthsMax)
         objectSet(form, 'months', stringNew(months))
     endif
@@ -425,9 +457,10 @@ function markowitzRunRequest(form, stocks, groups):
     if arrayLength(runSymbols) < 2:
         return {'error': 'Fewer than two of the group\'s stocks have prices for the analysis period - update the group\'s stocks.'}
     endif
-    if arrayLength(runSymbols) > months:
-        return {'error': 'There are more of the group\'s stocks with prices for the analysis period (' + arrayLength(runSymbols) + \
-            ') than months (' + months + ') - increase the months in the analysis period, or exclude stocks.'}
+    if arrayLength(runSymbols) > markowitzRunStocksMax(months):
+        return {'error': 'There are too many of the group\'s stocks with prices for the analysis period (' + arrayLength(runSymbols) + \
+            ') for its months (' + months + ') - a run needs at least ' + markowitzRunMonthsExtra + ' more months than stocks. ' + \
+            'Increase the months in the analysis period, or exclude stocks.'}
     endif
 
     return {'request': request}

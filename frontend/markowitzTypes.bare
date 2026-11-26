@@ -397,7 +397,8 @@ markowitzTypes = schemaParse( \
     '        # Fewer than two stocks have a price for every month of the analysis period', \
     '        TooFewStocks', \
     '', \
-    '        # There are more stocks than months in the analysis period - the problem is singular', \
+    '        # There are too many stocks for the months in the analysis period (a run needs at least two more', \
+    '        # months than stocks) - the problem is singular', \
     '        TooManyStocks', \
     '', \
     '', \

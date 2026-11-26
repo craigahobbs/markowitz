@@ -42,7 +42,7 @@ function testFormCalls(form, change, message):
         ['elementModelRender', [{'html': 'p', 'elem': formsLinkButtonElements('Start Run', '<function>')}]], \
         ['markdownPrint', [ \
             'Stocks without a price for every month of the analysis period are excluded from the run. A run needs at least', \
-            'as many months as stocks.', \
+            '2 more months than stocks - at least 2 times as many months as stocks are recommended.', \
             '' \
         ]] \
     )
@@ -57,10 +57,15 @@ function testMissingText(groupURL, missingCount, total):
 endfunction
 
 
-# A stock group's minimum analysis period text
-function testMinimumText(months, count, total):
-    return '**Minimum analysis period:** ' + months + ' months - a run can\'t have more stocks than months, and ' + \
+# A stock group's minimum analysis period text - with its recommended analysis period, if it's longer
+function testMinimumText(months, count, total, recommended, recommendedCount):
+    text = '**Minimum analysis period:** ' + months + ' months - a run needs at least 2 more months than stocks, and ' + \
         count + ' of the group\'s ' + total + ' stocks have prices for ' + months + ' months.'
+    if recommended != null:
+        text = text + ' **Recommended:** ' + recommended + ' months, with ' + recommendedCount + \
+            ' stocks - at least 2 times as many months as stocks, for more reliable risk estimates.'
+    endif
+    return text
 endfunction
 
 
@@ -140,7 +145,7 @@ testNewRunFetchCalls = [['systemFetch', ['getStocks']], ['systemFetch', ['getGro
 
 
 # Ten stocks with long price histories and three with 8, 12, and 50 months of prices - the minimum analysis period is
-# 12 months, with 12 stocks
+# 13 months, and the recommended is 22 months, with 11 stocks
 testMinimumStocks = testPriceStocks(arrayExtend(arrayNewSize(10, '2000-01'), ['2026-01', '2025-09', '2022-07']))
 testMinimumGroups = [{'name': 'Minimum', 'symbols': testStockSymbols(testMinimumStocks)}]
 
@@ -175,13 +180,13 @@ unittestRunTest('testMarkowitzNewRunPage_group')
 
 
 async function testMarkowitzNewRunPage_groupMinimum():
-    # The group argument's form months (36) are the group's minimum (12)
+    # The group argument's form months (36) are the group's recommended (22)
     unittestMockAll(testNewRunData(testMinimumStocks, testMinimumGroups))
     markowitzNewRunPage({'page': 'new', 'group': 'Minimum'})
     calls = unittestMockEnd()
-    unittestDeepEqual(arrayGet(calls, 6), ['markdownPrint', [testMinimumText(12, 12, 13), '']])
-    unittestDeepEqual(arrayGet(calls, 9), testFormFieldCall('months', 'Months in the analysis period', 5, '12', true))
-    unittestDeepEqual(arrayGet(calls, 12), testFormFieldCall('exclude', testExcludeLabel, 80, 'S10'))
+    unittestDeepEqual(arrayGet(calls, 6), ['markdownPrint', [testMinimumText(13, 11, 13, 22, 11), '']])
+    unittestDeepEqual(arrayGet(calls, 9), testFormFieldCall('months', 'Months in the analysis period', 5, '22', true))
+    unittestDeepEqual(arrayGet(calls, 12), testFormFieldCall('exclude', testExcludeLabel, 80, 'S10 S11'))
 endfunction
 unittestRunTest('testMarkowitzNewRunPage_groupMinimum')
 
@@ -410,13 +415,13 @@ unittestRunTest('testMarkowitzOnSelectGroup')
 
 
 async function testMarkowitzOnSetGroup():
-    # The months are set to the group's minimum, and the excluded stocks are updated
+    # The months are set to the group's recommended, and the excluded stocks are updated
     args = {'page': 'new'}
     data = testNewRunInputData(objectAssign(objectCopy(testForm), {'months': '60', 'exclude': 'IBM'}))
     unittestMockAll(data)
     markowitzOnSetGroup(args, 'Minimum', testMinimumStocks, testMinimumGroups)
     calls = unittestMockEnd()
-    form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12', 'exclude': 'S10'})
+    form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '22', 'exclude': 'S10 S11'})
     unittestDeepEqual(arraySlice(calls, 0, 6), testFormInputCalls)
     render = systemPartial(markowitzNewRunPage, args, form, null, false, testMinimumStocks, testMinimumGroups)
     unittestDeepEqual(arraySlice(calls, 6), testPageCalls(render, data))
@@ -552,21 +557,43 @@ unittestRunTest('testMarkowitzStockMap')
 function testMarkowitzRunMinimumMonths():
     symbols = testStockSymbols(testMinimumStocks)
     stockMap = markowitzStockMap(testMinimumStocks)
-    unittestDeepEqual(markowitzRunMinimumMonths(symbols, stockMap), {'months': 12, 'count': 12})
+    # A run needs two more months than stocks - 12 stocks have prices for 12 months, and 11 for 13 months
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(symbols, stockMap), \
+        {'months': 13, 'count': 11, 'recommended': 22, 'recommendedCount': 11} \
+    )
 
-    # Ending in 2025-09, the stocks with 8 and 12 months of prices have none
-    unittestDeepEqual(markowitzRunMinimumMonths(symbols, stockMap, markowitzMonthIndex('2025-09')), {'months': 11, 'count': 11})
+    # Ending in 2023-01, only the ten stocks with long price histories have prices for more than 6 months
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(symbols, stockMap, markowitzMonthIndex('2023-01')), \
+        {'months': 12, 'count': 10, 'recommended': 20, 'recommendedCount': 10} \
+    )
 
     # Unknown stocks are ignored - and the minimum is at least the minimum months
-    unittestDeepEqual(markowitzRunMinimumMonths(['S0', 'XYZ'], stockMap), {'months': 6, 'count': 1})
-    unittestDeepEqual(markowitzRunMinimumMonths(['XYZ'], stockMap), {'months': 6, 'count': 0})
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(['S0', 'XYZ'], stockMap), {'months': 6, 'count': 1, 'recommended': 6, 'recommendedCount': 1} \
+    )
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(['XYZ'], stockMap), {'months': 6, 'count': 0, 'recommended': 6, 'recommendedCount': 0} \
+    )
 endfunction
 unittestRunTest('testMarkowitzRunMinimumMonths')
 
 
 function testMarkowitzRunMinimumMonths_tooMany():
-    stocks = testPriceStocks(arrayNewSize(601, '1950-01'))
-    unittestDeepEqual(markowitzRunMinimumMonths(testStockSymbols(stocks), markowitzStockMap(stocks)), {'months': null, 'count': 601})
+    # 599 stocks need 601 months - more than the maximum
+    stocks = testPriceStocks(arrayNewSize(599, '1950-01'))
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(testStockSymbols(stocks), markowitzStockMap(stocks)), \
+        {'months': null, 'count': 599, 'recommended': null, 'recommendedCount': 599} \
+    )
+
+    # 598 stocks can run with the maximum months - but not the recommended months
+    stocks = testPriceStocks(arrayNewSize(598, '1950-01'))
+    unittestDeepEqual( \
+        markowitzRunMinimumMonths(testStockSymbols(stocks), markowitzStockMap(stocks)), \
+        {'months': 600, 'count': 598, 'recommended': null, 'recommendedCount': 598} \
+    )
 endfunction
 unittestRunTest('testMarkowitzRunMinimumMonths_tooMany')
 
@@ -574,13 +601,26 @@ unittestRunTest('testMarkowitzRunMinimumMonths_tooMany')
 function testMarkowitzGroupMinimumText():
     unittestEqual( \
         markowitzGroupMinimumText(arrayGet(testMinimumGroups, 0), testMinimumStocks), \
-        testMinimumText(12, 12, 13) \
+        testMinimumText(13, 11, 13, 22, 11) \
     )
+
+    # The recommended analysis period is the minimum
+    unittestEqual(markowitzGroupMinimumText(arrayGet(testGroups, 0), testStocks), testMinimumText(6, 2, 2))
+
+    # The recommended analysis period is more than the maximum months
+    stocks = testPriceStocks(arrayNewSize(400, '1950-01'))
+    unittestEqual( \
+        markowitzGroupMinimumText({'name': 'Big', 'symbols': testStockSymbols(stocks)}, stocks), \
+        testMinimumText(402, 400, 400) + ' **Recommended:** exclude stocks - at least 2 times as many months as stocks, ' + \
+            'for more reliable risk estimates, and 400 stocks have prices for 600 months (the most a run can have).' \
+    )
+
+    # The minimum analysis period is more than the maximum months
     stocks = testPriceStocks(arrayNewSize(601, '1950-01'))
     unittestEqual( \
         markowitzGroupMinimumText({'name': 'Big', 'symbols': testStockSymbols(stocks)}, stocks), \
         "**Note:** This group can't be run - 601 of its 601 stocks have prices for 600 months (the most a run can have), " + \
-            "and a run can't have more stocks than months. Exclude at least 1 more stocks to run it." \
+            "and a run needs at least 2 more months than stocks. Exclude at least 3 more stocks to run it." \
     )
     unittestEqual( \
         markowitzGroupMinimumText({'name': 'S&P 100', 'symbols': ['XYZ']}, testStocks), \
@@ -598,25 +638,25 @@ unittestRunTest('testMarkowitzGroupMissingText')
 
 
 function testMarkowitzRunFormUpdate():
-    # The months are raised to the minimum - the stock with 8 months of prices is excluded
+    # The months are raised to the recommended - the stocks with 8 and 12 months of prices are excluded
     form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '6', 'exclude': 'S0'})
     markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, true)
-    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12', 'exclude': 'S10'}))
+    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '22', 'exclude': 'S10 S11'}))
 
-    # More months than the minimum are lowered to the minimum
+    # More months than the recommended are lowered to the recommended
     form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '24'})
     markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, true)
+    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '22', 'exclude': 'S10 S11'}))
+
+    # Without setting the months, only the stock with 8 months of prices is excluded from 12 months
+    form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12'})
+    markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, false)
     unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12', 'exclude': 'S10'}))
 
-    # Without setting the months, the stocks with 8 and 12 months of prices are excluded from 24 months
-    form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '24'})
-    markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, false)
-    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '24', 'exclude': 'S10 S11'}))
-
-    # Invalid months are set to the minimum
+    # Invalid months are set to the recommended
     form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': 'many'})
     markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, true)
-    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12', 'exclude': 'S10'}))
+    unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '22', 'exclude': 'S10 S11'}))
 
     # The end month - the stocks without prices from 2024-11 to 2025-09 are excluded
     form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'endMonth': ' 2025-09 ', 'months': '10'})
@@ -658,8 +698,8 @@ function testMarkowitzRunFormUpdate_noChange():
     markowitzRunFormUpdate(form, testMinimumStocks, testMinimumGroups, true)
     unittestDeepEqual(form, objectAssign(objectCopy(testForm), {'group': 'Gone', 'months': '6'}))
 
-    # The months are the maximum if the group has too many stocks
-    stocks = testPriceStocks(arrayNewSize(601, '1950-01'))
+    # The months are the maximum if the group has too many stocks for the recommended months
+    stocks = testPriceStocks(arrayNewSize(400, '1950-01'))
     groups = [{'name': 'Big', 'symbols': testStockSymbols(stocks)}]
     form = objectAssign(objectCopy(testForm), {'group': 'Big'})
     markowitzRunFormUpdate(form, stocks, groups, true)
@@ -758,13 +798,19 @@ unittestRunTest('testMarkowitzRunRequest_invalidMonth')
 
 
 function testMarkowitzRunRequest_tooManyStocks():
+    # As many stocks as months is too many - a run needs two more months than stocks
     unittestDeepEqual( \
         markowitzRunRequest( \
-            objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '11', 'exclude': 'S10'}), testMinimumStocks, testMinimumGroups \
+            objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '12', 'exclude': 'S10'}), testMinimumStocks, testMinimumGroups \
         ), \
-        {'error': 'There are more of the group\'s stocks with prices for the analysis period (12) than months (11) - ' + \
-            'increase the months in the analysis period, or exclude stocks.'} \
+        {'error': 'There are too many of the group\'s stocks with prices for the analysis period (12) for its months (12) - ' + \
+            'a run needs at least 2 more months than stocks. Increase the months in the analysis period, or exclude stocks.'} \
     )
+
+    # 11 stocks have prices for 13 months
+    form = objectAssign(objectCopy(testForm), {'group': 'Minimum', 'months': '13', 'exclude': 'S10 S11'})
+    request = objectAssign(objectCopy(testRequest), {'group': 'Minimum', 'months': 13, 'exclude': ['S10', 'S11']})
+    unittestDeepEqual(markowitzRunRequest(form, testMinimumStocks, testMinimumGroups), {'request': request})
 endfunction
 unittestRunTest('testMarkowitzRunRequest_tooManyStocks')
 

@@ -27,10 +27,12 @@ A run analyzes a stock group's monthly prices over an analysis period (e.g. the 
 
 If the projection's months have passed, each stock's and portfolio's realized return is shown with its projection.
 
-A run can't have more stocks than months in its analysis period - the covariance matrix would be singular. Stocks
-without a price for every month of the analysis period are excluded from the run, so a longer analysis period
-excludes more stocks with short price histories. Each group has a minimum analysis period, the fewest months with no
-more stocks than months, which the new run form computes and uses.
+A run needs at least two more months in its analysis period than stocks - with fewer, the covariance matrix (of the
+returns about their trends) is singular. At least twice as many months as stocks are recommended - with fewer, the
+covariances are estimated from too few months, and the portfolios' risk is unreliable. Stocks without a price for
+every month of the analysis period are excluded from the run, so a longer analysis period excludes more stocks with
+short price histories. The new run form computes each group's minimum and recommended analysis periods, and uses the
+recommended.
 
 
 ## Requirements
@@ -74,8 +76,8 @@ index's members (Yahoo Finance symbols, e.g. "BRK-B"):
 | S&P 100 | 101 |
 | S&P 500 | 503 |
 
-The S&P 500's minimum analysis period is long - 332 months, from 1999 - so its run has 332 stocks, and takes about two
-seconds per target return's portfolio. A run shows its progress, a portfolio at a time.
+The S&P 500's recommended analysis period is long - 456 months, from 1988 - so its run has 228 stocks, and takes about
+a second per target return's portfolio. A run shows its progress, a portfolio at a time.
 
 
 ## Running
@@ -88,9 +90,9 @@ Open <http://127.0.0.1:8080/>. `make run` fails, before starting the server, if 
 doesn't exist. The application's pages:
 
 - **Runs** - the runs, most recent first
-- **New Run** - select a stock group, and the analysis period (the months default to the group's minimum), projection
-  months, and target returns. The excluded stocks - the group's stocks without a price for every month of the
-  analysis period - are updated when the group, end month, or months change, and can be edited.
+- **New Run** - select a stock group, and the analysis period (the months default to the group's recommended
+  months), projection months, and target returns. The excluded stocks - the group's stocks without a price for every
+  month of the analysis period - are updated when the group, end month, or months change, and can be edited.
 - **Run** - the portfolios, the efficient frontier chart, the allocations, the stocks' statistics, and the excluded
   stocks and why they were excluded
 - **Stocks** - download and update stocks' prices: stock symbols, a group's stocks, or every stock, showing the

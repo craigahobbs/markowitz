@@ -77,6 +77,14 @@ endfunction
 unittestRunTest('testMarkowitzRunEndIndex')
 
 
+function testMarkowitzRunStocksMax():
+    # A run needs two more months than stocks
+    unittestEqual(markowitzRunStocksMax(6), 4)
+    unittestEqual(markowitzRunStocksMax(36), 34)
+endfunction
+unittestRunTest('testMarkowitzRunStocksMax')
+
+
 #
 # Month and stock symbol tests
 #

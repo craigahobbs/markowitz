@@ -248,10 +248,13 @@ async function createRun(request):
         return wsgiActionError('TooFewStocks', 'Fewer than two stocks have prices for the analysis period')
     endif
 
-    # The covariance matrix of the residuals about the stocks' trends is singular if there are more stocks than months
-    if arrayLength(runSymbols) > months:
+    # The covariance matrix of the residuals about the stocks' trends is singular if there are too many stocks for the
+    # months
+    if arrayLength(runSymbols) > markowitzRunStocksMax(months):
         return wsgiActionError( \
-            'TooManyStocks', 'There are more stocks (' + arrayLength(runSymbols) + ') than months (' + months + ')' \
+            'TooManyStocks', \
+            'There are too many stocks (' + arrayLength(runSymbols) + ') for ' + months + ' months - a run needs at least ' + \
+                markowitzRunMonthsExtra + ' more months than stocks' \
         )
     endif
 

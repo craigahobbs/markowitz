@@ -862,12 +862,16 @@ unittestRunTest('testCreateRun_unknownGroup')
 
 
 async function testCreateRun_tooManyStocks():
-    symbols = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+    # A run needs two more months than stocks - five stocks is too many for six months
+    symbols = ['A', 'B', 'C', 'D', 'E']
     testMockAll(testCreateRunData(symbols, testStockDocs(symbols)))
     request = {'name': 'Test Run', 'group': 'Test', 'months': 6, 'targets': [10]}
     unittestDeepEqual( \
         testAction('POST', '/createRun', '', request), \
-        ['400 Bad Request', {'error': 'TooManyStocks', 'message': 'There are more stocks (7) than months (6)'}] \
+        [ \
+            '400 Bad Request', \
+            {'error': 'TooManyStocks', 'message': 'There are too many stocks (5) for 6 months - a run needs at least 2 more months than stocks'} \
+        ] \
     )
     unittestEqual(arrayLength(unittestMockEnd()), 2)
 endfunction
