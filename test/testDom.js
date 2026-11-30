@@ -33,6 +33,7 @@ test('renderElements, svg', () => {
     assert.equal(root.firstChild.namespaceURI, 'http://www.w3.org/2000/svg');
     assert.equal(root.firstChild.firstChild.namespaceURI, 'http://www.w3.org/2000/svg');
     assert.deepEqual(svg('g'), {'svg': 'g', 'attr': null, 'elem': null});
+    assert.deepEqual(html('br'), {'html': 'br', 'attr': null, 'elem': null, 'on': null});
 });
 
 
@@ -43,6 +44,14 @@ test('link', () => {
 
 test('buttonLink', () => {
     assert.equal(render(buttonLink('Run Again', '#page=new')).innerHTML, '<a href="#page=new" class="button">Run Again</a>');
+});
+
+
+test('table, no right fields', () => {
+    assert.equal(
+        render(table(['Group'], [['Dow 30']])).innerHTML,
+        '<div class="table"><table><thead><tr><th>Group</th></tr></thead><tbody><tr><td>Dow 30</td></tr></tbody></table></div>'
+    );
 });
 
 
@@ -80,10 +89,7 @@ test('textInput', () => {
 
 
 test('table', () => {
-    const root = render(table(
-        [{'name': 'Stock'}, {'name': 'Months', 'align': 'right'}],
-        [[link('IBM', '#symbol=IBM'), '777'], ['K<O>', '501']]
-    ));
+    const root = render(table(['Stock', 'Months'], [[link('IBM', '#symbol=IBM'), '777'], ['K<O>', '501']], ['Months']));
     assert.equal(
         root.innerHTML,
         '<div class="table"><table>' +

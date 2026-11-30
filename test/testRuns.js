@@ -247,6 +247,9 @@ test('runsFileText', () => {
 test('parseRunsFile, invalid', () => {
     assert.equal(parseRunsFile('not JSON'), null);
     assert.equal(parseRunsFile('[]'), null);
+    assert.equal(parseRunsFile('null'), null);
+    assert.equal(parseRunsFile(JSON.stringify({'markowitz': 'runs'})), null);
+    assert.equal(parseRunsFile(JSON.stringify({'markowitz': 'runs', 'runs': 'none'})), null);
     assert.equal(parseRunsFile(JSON.stringify({'markowitz': 'groups', 'runs': []})), null);
     assert.equal(parseRunsFile(JSON.stringify({'markowitz': 'runs', 'runs': [{...testRun, 'name': null}]})), null);
 });

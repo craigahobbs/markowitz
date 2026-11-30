@@ -1,4 +1,4 @@
-import {clickButton, createWindow, failStorage, pageLinks, pageText, setInput, tablesText} from './helpers.js';
+import {clickButton, createWindow, elementsText, failStorage, pageLinks, pageMessage, pageText, setInput, tablesText} from './helpers.js';
 import {loadGroups, saveGroups} from '../lib/store.js';
 import {strict as assert} from 'node:assert';
 import {main} from '../lib/app.js';
@@ -7,13 +7,6 @@ import test from 'node:test';
 
 // The test custom group
 const testCustomGroup = {'name': 'Pair', 'symbols': ['A', 'XYZ']};
-
-
-// Get the page's message - null if none
-function pageMessage(window) {
-    const message = window.document.querySelector('.message');
-    return message !== null ? message.textContent : null;
-}
 
 
 // Create a group with the groups page's form - returns the page's message
@@ -51,7 +44,7 @@ test('groupsPage', async () => {
     // The new group form
     assert.equal(window.document.querySelector('h2').textContent, 'New Group');
     assert.deepEqual(
-        [...window.document.querySelectorAll('label')].map((label) => label.textContent),
+        elementsText(window.document, 'label'),
         ['Name', 'Stock symbols, separated by spaces or commas']
     );
     assert.equal(window.document.getElementById('markowitz-group-name').value, '');
@@ -106,7 +99,7 @@ test('groupPage', async () => {
     const window = createWindow('#page=group&group=Wide');
     await main(window);
     assert.equal(window.document.title, 'Wide');
-    assert.deepEqual([...window.document.querySelectorAll('#app > ul > li')].map((item) => item.textContent), [
+    assert.deepEqual(elementsText(window.document, '#app > ul > li'), [
         'Stocks: 8',
         'Type: Built-in',
         'Stocks without prices: XYZ'
@@ -120,9 +113,9 @@ test('groupPage', async () => {
         ['About', 'https://github.com/craigahobbs/markowitz#readme'],
         ['New Run', '#page=new&group=Wide']
     ]);
-    assert.deepEqual([...window.document.querySelectorAll('button')].map((button) => button.textContent), []);
+    assert.deepEqual(elementsText(window.document, 'button'), []);
     assert.deepEqual(
-        [...window.document.querySelectorAll('h2')].map((heading) => heading.textContent),
+        elementsText(window.document, 'h2'),
         ['Stock Symbols', '7 Stocks with Prices']
     );
     assert.equal(pageText(window).includes('A B C D GAP NEW OLD XYZ'), true);
@@ -135,7 +128,7 @@ test('groupPage, every stock has prices', async () => {
     const window = createWindow('#page=group&group=Test');
     await main(window);
     assert.deepEqual(
-        [...window.document.querySelectorAll('#app > ul > li')].map((item) => item.textContent),
+        elementsText(window.document, '#app > ul > li'),
         ['Stocks: 4', 'Type: Built-in']
     );
 });
@@ -145,12 +138,12 @@ test('groupPage, custom group', async () => {
     const window = createWindow('#page=group&group=Pair');
     saveGroups(window, [testCustomGroup, {'name': 'Other', 'symbols': ['B']}]);
     await main(window);
-    assert.deepEqual([...window.document.querySelectorAll('#app > ul > li')].map((item) => item.textContent), [
+    assert.deepEqual(elementsText(window.document, '#app > ul > li'), [
         'Stocks: 2',
         'Type: Custom',
         'Stocks without prices: XYZ'
     ]);
-    assert.deepEqual([...window.document.querySelectorAll('button')].map((button) => button.textContent), ['Delete', 'Save']);
+    assert.deepEqual(elementsText(window.document, 'button'), ['Delete', 'Save']);
     assert.equal(window.document.getElementById('markowitz-group-symbols').value, 'A XYZ');
     assert.equal(window.document.querySelectorAll('h2')[1].textContent, '1 Stock with Prices');
 

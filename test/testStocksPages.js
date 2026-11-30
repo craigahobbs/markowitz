@@ -1,4 +1,4 @@
-import {createWindow, pageLinks, pageText, tablesText, testCreatedText} from './helpers.js';
+import {createWindow, elementsText, pageLinks, pageText, tablesText, testCreatedText} from './helpers.js';
 import {strict as assert} from 'node:assert';
 import {main} from '../lib/app.js';
 import test from 'node:test';
@@ -41,7 +41,7 @@ test('stockPage', async () => {
     await main(window);
     assert.equal(window.document.title, 'GAP');
     assert.deepEqual(pageLinks(window)[0], ['Back', '#page=stocks']);
-    assert.deepEqual([...window.document.querySelectorAll('#app > ul > li')].map((item) => item.textContent), [
+    assert.deepEqual(elementsText(window.document, '#app > ul > li'), [
         'Name: Gap <Inc>',
         'Currency: USD',
         'Months: 39, 2020-01 to 2023-04'
@@ -52,9 +52,9 @@ test('stockPage', async () => {
     const chart = window.document.querySelector('svg.chart');
     assert.equal(chart.querySelector('path.line').getAttribute('d').split(' L').length, 39);
     assert.equal(chart.querySelectorAll('circle.marker').length, 39);
-    assert.deepEqual([...chart.querySelectorAll('text.label')].map((label) => label.textContent), ['Month', 'Price (adjusted)']);
+    assert.deepEqual(elementsText(chart, 'text.label'), ['Month', 'Price (adjusted)']);
     assert.deepEqual(
-        [...chart.querySelectorAll('text.tick')].map((tick) => tick.textContent),
+        elementsText(chart, 'text.tick'),
         ['2020-01', '2020-07', '2021-01', '2021-07', '2022-01', '2022-07', '2023-01', '50', '100', '200']
     );
 });

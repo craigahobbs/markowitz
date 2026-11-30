@@ -118,7 +118,11 @@ export async function main({dir, fetch, log, now, retryDelay}) {
             const chunk = downloadSymbols.slice(ixSymbol, ixSymbol + chunkSize);
             const results = await Promise.all(chunk.map((symbol) => downloadStock(symbol, fetch)));
             for (const [ixResult, result] of results.entries()) {
-                (result.stock ? stocks : failed).set(chunk[ixResult], result.stock ?? result);
+                if ('stock' in result) {
+                    stocks.set(chunk[ixResult], result.stock);
+                } else {
+                    failed.set(chunk[ixResult], result);
+                }
             }
         }
         return failed;
@@ -141,11 +145,9 @@ export async function main({dir, fetch, log, now, retryDelay}) {
         return 1;
     }
 
-    // The failed stocks keep their current prices
-    for (const [symbol, {error}] of failed) {
-        if (stocks.has(symbol)) {
-            failed.delete(symbol);
-        } else if (currentStocks.has(symbol)) {
+    // The failed stocks (those not downloaded again) keep their current prices
+    for (const [symbol, {error}] of [...failed].filter(([failedSymbol]) => !stocks.has(failedSymbol))) {
+        if (currentStocks.has(symbol)) {
             stocks.set(symbol, currentStocks.get(symbol));
             log(`Failed to update ${symbol} - kept its prices: ${error}`);
         } else {

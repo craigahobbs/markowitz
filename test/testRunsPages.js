@@ -1,5 +1,6 @@
 import {
-    clickButton, createWindow, failStorage, pageLinks, pageText, settle, tablesText, testCreated, testCreatedText, testRun
+    clickButton, createWindow, elementsText, failStorage, pageLinks, pageMessage, pageText, settle, tablesText, testCreated,
+    testCreatedText, testRun
 } from './helpers.js';
 import {loadRuns, saveRun} from '../lib/store.js';
 import {strict as assert} from 'node:assert';
@@ -70,7 +71,7 @@ test('runsPage, no runs', async () => {
     assert.deepEqual(tablesText(window), []);
     assert.equal(pageText(window).includes('There are no runs. Start a run.'), true);
     assert.deepEqual(pageLinks(window).slice(4), [['Start a run', '#page=new']]);
-    assert.deepEqual([...window.document.querySelectorAll('button')].map((button) => button.textContent), ['Load Runs']);
+    assert.deepEqual(elementsText(window.document, 'button'), ['Load Runs']);
 
     // The "Load Runs" button clicks the file input
     let clicks = 0;
@@ -93,7 +94,7 @@ test('runsPage, load runs', async () => {
 
     // Load two files' runs - a loaded run replaces the run with its ID
     await loadFiles(window, [['one.json', runsFileText([testRun])], ['two.json', runsFileText([testRun2])]]);
-    assert.equal(window.document.querySelector('.message').textContent, 'Loaded 2 runs.');
+    assert.equal(pageMessage(window), 'Loaded 2 runs.');
     assert.deepEqual(loadRuns(window), [testRun2, testRun]);
     assert.deepEqual(tablesText(window)[0].map(([name]) => name), ['Run', 'Later', 'Blue <Chips>']);
 });
@@ -106,7 +107,7 @@ test('runsPage, load runs failures', async () => {
     // A file that isn't a runs file, and a file that can't be read
     await loadFiles(window, [['bad.json', '{}'], ['one.json', runsFileText([testRun])], ['unreadable.json', null]]);
     assert.equal(
-        window.document.querySelector('.message').textContent,
+        pageMessage(window),
         'Loaded 1 run. "bad.json" isn\'t a runs file. "unreadable.json" isn\'t a runs file.'
     );
     assert.deepEqual(loadRuns(window), [testRun]);
@@ -115,7 +116,7 @@ test('runsPage, load runs failures', async () => {
     failStorage(window);
     await loadFiles(window, [['two.json', runsFileText([testRun2])]]);
     assert.equal(
-        window.document.querySelector('.message').textContent,
+        pageMessage(window),
         'Loaded 0 runs. The runs of "two.json" could not be stored - the browser\'s storage is full or unavailable.'
     );
     assert.deepEqual(loadRuns(window), [testRun]);
@@ -132,10 +133,10 @@ test('runPage', async () => {
     saveRun(window, testRun);
     await main(window);
     assert.equal(window.document.title, 'Blue <Chips>');
-    assert.deepEqual([...window.document.querySelectorAll('h2')].map((heading) => heading.textContent), [
+    assert.deepEqual(elementsText(window.document, 'h2'), [
         'Portfolios', 'Efficient Frontier', 'Allocations', 'Stocks', 'Excluded Stocks'
     ]);
-    assert.deepEqual([...window.document.querySelectorAll('#app > ul > li')].map((item) => item.textContent), [
+    assert.deepEqual(elementsText(window.document, '#app > ul > li'), [
         'Group: Test',
         'Stocks: A, B, C, D',
         'Analysis period: 36 months to 2023-01',
@@ -194,7 +195,7 @@ test('runPage', async () => {
     assert.equal(window.document.querySelectorAll('svg.chart').length, 1);
     assert.equal(window.document.querySelectorAll('svg.chart circle.marker').length, 2);
     assert.deepEqual(
-        [...window.document.querySelectorAll('svg.chart text.label')].map((label) => label.textContent),
+        elementsText(window.document, 'svg.chart text.label'),
         ['Target Return (%)', 'Risk (%)']
     );
 
@@ -210,7 +211,7 @@ test('runPage, one portfolio', async () => {
     const window = createWindow('#page=run&id=r2');
     saveRun(window, testRun2);
     await main(window);
-    assert.deepEqual([...window.document.querySelectorAll('h2')].map((heading) => heading.textContent), [
+    assert.deepEqual(elementsText(window.document, 'h2'), [
         'Portfolios', 'Allocations', 'Stocks'
     ]);
     assert.equal(pageText(window).includes('Projection: 1 month'), true);
@@ -258,7 +259,7 @@ test('runPage, delete', async () => {
     clickButton(window, 'Delete');
     assert.equal(window.location.hash, '');
     assert.equal(window.document.title, 'Markowitz');
-    assert.equal(window.document.querySelector('.message'), null);
+    assert.equal(pageMessage(window), null);
     assert.deepEqual(loadRuns(window), [testRun2]);
 });
 
@@ -271,6 +272,6 @@ test('runPage, delete failure', async () => {
     clickButton(window, 'Delete');
     assert.equal(window.location.hash, '#page=run&id=r1');
     assert.equal(window.document.title, 'Blue <Chips>');
-    assert.equal(window.document.querySelector('.message').textContent, 'The run could not be deleted.');
+    assert.equal(pageMessage(window), 'The run could not be deleted.');
     assert.deepEqual(loadRuns(window), [testRun]);
 });

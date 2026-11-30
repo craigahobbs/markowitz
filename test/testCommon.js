@@ -1,8 +1,8 @@
 import {
-    allGroups, argsURL, datetimeText, errorMessage, findGroup, groupStocks, inputValue, parseArgs, percentText, periodText, plural,
-    renderPage, saveFile, stockLink, stocksTable, targetsText
+    allGroups, argsURL, datetimeText, errorMessage, findGroup, groupStocks, inputValue, labeled, messageBox, parseArgs, percentText,
+    periodText, plural, renderPage, saveFile, stockLink, stocksTable, summaryList
 } from '../lib/common.js';
-import {createWindow, pageLinks, pageText, tablesText, testCreated, testCreatedText, testRun} from './helpers.js';
+import {createWindow, elementsText, pageLinks, pageText, tablesText, testCreated, testCreatedText, testRun} from './helpers.js';
 import {html, text} from '../lib/dom.js';
 import {strict as assert} from 'node:assert';
 import {main} from '../lib/app.js';
@@ -62,8 +62,8 @@ test('renderPage, menu', async () => {
         const window = createWindow(hash);
         await main(window);
         menus[hash] = [
-            [...window.document.querySelectorAll('nav [aria-current="page"]')].map((item) => item.textContent).join(),
-            [...window.document.querySelectorAll('nav a[href^="#"]')].map((item) => item.textContent).join()
+            elementsText(window.document, 'nav [aria-current="page"]').join(),
+            elementsText(window.document, 'nav a[href^="#"]').join()
         ];
         const about = window.document.querySelector('nav a:last-child');
         assert.deepEqual([about.textContent, about.getAttribute('href')], ['About', 'https://github.com/craigahobbs/markowitz#readme']);
@@ -86,6 +86,31 @@ test('errorMessage', async () => {
     const app = await main(window);
     renderPage(app, 'Title', null, null, errorMessage('It failed.'));
     assert.equal(window.document.querySelector('#app > p').innerHTML, '<b>Error:</b> It failed.');
+});
+
+
+test('messageBox', async () => {
+    const window = createWindow('');
+    const app = await main(window);
+    assert.equal(messageBox(null), null);
+    renderPage(app, 'Title', null, null, messageBox('It <failed>.'));
+    assert.equal(window.document.querySelector('#app > p').outerHTML, '<p class="message">It &lt;failed&gt;.</p>');
+});
+
+
+test('summaryList', async () => {
+    // An item's value is text or element models, and a null item is nothing
+    const window = createWindow('');
+    const app = await main(window);
+    renderPage(app, 'Title', null, null, [
+        html('p', null, labeled('Note', 'A <note>.')),
+        summaryList([['Name', 'IBM'], null, ['Stock', stockLink('IBM')]])
+    ]);
+    assert.equal(window.document.querySelector('#app > p').innerHTML, '<b>Note:</b> A &lt;note&gt;.');
+    assert.equal(
+        window.document.querySelector('#app > ul').innerHTML,
+        '<li><b>Name:</b> IBM</li><li><b>Stock:</b> <a href="#page=stock&amp;symbol=IBM">IBM</a></li>'
+    );
 });
 
 
@@ -160,12 +185,6 @@ test('plural', () => {
 test('percentText', () => {
     assert.equal(percentText(5), '5.00%');
     assert.equal(percentText(-12.3456), '-12.35%');
-});
-
-
-test('targetsText', () => {
-    assert.equal(targetsText([5, 10.5]), '5.00%, 10.50%');
-    assert.equal(targetsText([]), '');
 });
 
 

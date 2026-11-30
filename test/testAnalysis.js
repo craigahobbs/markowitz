@@ -6,6 +6,12 @@ import {strict as assert} from 'node:assert';
 import test from 'node:test';
 
 
+// Compute a target annual return's portfolio, from the stocks' covariance and expected returns
+function solvePortfolio(symbols, covariance, expected, growths, horizon, target) {
+    return computePortfolio(symbols, covariance, growths, invertMatrix(portfolioSystem(covariance, expected)), horizon, target);
+}
+
+
 // Compute a run's stock statistics and each target return's portfolio
 function analyze(symbols, relatives, horizonRelatives, horizon, targets) {
     const messages = [];
@@ -33,11 +39,11 @@ test('runAnalysis, constraints', () => {
     const {covariance, expected, growths} = analyzeStocks(testSymbols, testAnalysisRelatives, testHorizonRelatives, 3);
     let solvedCount = 0;
     for (const target of testTargets) {
-        const portfolio = computePortfolio(testSymbols, covariance, expected, growths, 3, target);
-        if (portfolio.solved) {
+        const {solved, allocations} = solvePortfolio(testSymbols, covariance, expected, growths, 3, target);
+        if (solved) {
             let weightSum = 0;
             let portfolioExpected = 0;
-            for (const {symbol, weight} of portfolio.allocations) {
+            for (const {symbol, weight} of allocations) {
                 assert.ok(weight >= 0);
                 weightSum += weight;
                 portfolioExpected += weight * expected[testSymbols.indexOf(symbol)];
@@ -76,7 +82,7 @@ test('analyzeStocks, covariance', () => {
 test('computePortfolio, singular', () => {
     // Two identical stocks - the system is singular, with no stock deleted
     assert.deepEqual(
-        computePortfolio(['A', 'B'], [[4, 4], [4, 4]], [1, 1], [null, null], 3, 10),
+        solvePortfolio(['A', 'B'], [[4, 4], [4, 4]], [1, 1], [null, null], 3, 10),
         {'target': 10, 'solved': false, 'allocations': [], 'deleted': [], 'deletedWeights': []}
     );
 });
@@ -84,23 +90,23 @@ test('computePortfolio, singular', () => {
 
 test('computePortfolio, one stock', () => {
     // The target return is above both stocks' - deleting the negative weight leaves one stock, which is unsolved
-    const portfolio = computePortfolio(['A', 'B'], [[4, 1], [1, 9]], [1, 0.5], [null, null], 3, 40);
-    assert.equal(portfolio.solved, false);
-    assert.deepEqual(portfolio.allocations, []);
-    assert.deepEqual(portfolio.deleted, ['B']);
+    const {solved, allocations, deleted} = solvePortfolio(['A', 'B'], [[4, 1], [1, 9]], [1, 0.5], [null, null], 3, 40);
+    assert.equal(solved, false);
+    assert.deepEqual(allocations, []);
+    assert.deepEqual(deleted, ['B']);
 });
 
 
 test('computePortfolio, singular deletion', () => {
     // The target return is below every stock's - deleting the negative weight leaves two stocks with the same expected
     // return, whose system is singular
-    const portfolio = computePortfolio(
+    const {solved, allocations, deleted, deletedWeights} = solvePortfolio(
         ['A', 'B', 'C'], [[4, 0, 0], [0, 9, 0], [0, 0, 16]], [1, 1, 2], [null, null, null], 3, annualReturn(1.005, 12)
     );
-    assert.equal(portfolio.solved, false);
-    assert.deepEqual(portfolio.allocations, []);
-    assert.deepEqual(portfolio.deleted, ['C']);
-    assert.deepEqual(round(portfolio.deletedWeights), [-0.5]);
+    assert.equal(solved, false);
+    assert.deepEqual(allocations, []);
+    assert.deepEqual(deleted, ['C']);
+    assert.deepEqual(round(deletedWeights), [-0.5]);
 });
 
 
@@ -144,8 +150,7 @@ test('inverseDelete, singular', () => {
 
 
 test('portfolioSystem', () => {
-    const covariance = [[4, 1, 2], [1, 9, 3], [2, 3, 16]];
-    assert.deepEqual(round(portfolioSystem(covariance, [1, 2, 3], [0, 2])), [
+    assert.deepEqual(round(portfolioSystem([[4, 2], [2, 16]], [1, 3])), [
         [4, 2, 1, 1],
         [2, 16, 3, 1],
         [1, 3, 0, 0],

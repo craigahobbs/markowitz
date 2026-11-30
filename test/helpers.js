@@ -42,7 +42,7 @@ export async function settle() {
 // The test stocks' monthly price relatives, 2020-02 through 2023-04 - four decimal places, as on the original program's
 // input cards
 export const testSymbols = ['A', 'B', 'C', 'D'];
-export const testRelatives = [
+const testRelatives = [
     [
         1.0456, 1.0558, 0.8784, 1.0058, 1.0436, 0.9283, 0.9976, 0.9836, 1.0556, 0.9823, 0.9901, 0.9986, 0.9762,
         1.0999, 1.025, 1.0249, 0.9888, 1.0512, 0.9525, 1.0132, 1.0112, 1.0127, 0.9835, 1.0432, 0.9478, 0.9945,
@@ -247,6 +247,19 @@ export function failStorage(window) {
 // Get the page's text
 export function pageText(window) {
     return window.document.getElementById('app').textContent;
+}
+
+
+// Get the text of each of an element's (or a document's) elements that match a selector
+export function elementsText(root, selector) {
+    return [...root.querySelectorAll(selector)].map((element) => element.textContent);
+}
+
+
+// Get the page's message - null if none
+export function pageMessage(window) {
+    const message = window.document.querySelector('.message');
+    return message !== null ? message.textContent : null;
 }
 
 

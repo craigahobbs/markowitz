@@ -1,6 +1,6 @@
 import {
-    compareName, createStock, groupsURL, loadData, missingMonth, monthIndex, monthString, normalizeSymbols, parseList, priceRelatives,
-    stockPrice, stocksURL
+    compareName, compareText, createStock, groupsURL, loadData, missingMonth, monthIndex, monthString, normalizeSymbols, parseList,
+    priceRelatives, stockPrice, stocksURL
 } from '../lib/stocks.js';
 import {testCreated, testGroups, testStockData} from './helpers.js';
 import {strict as assert} from 'node:assert';
@@ -120,6 +120,14 @@ test('loadData, failure', async () => {
 
     // The fetch fails
     assert.equal(await loadData(() => Promise.reject(new Error('Offline'))), null);
+});
+
+
+test('compareText', () => {
+    assert.equal(compareText('A', 'B'), -1);
+    assert.equal(compareText('B', 'A'), 1);
+    assert.equal(compareText('A', 'A'), 0);
+    assert.deepEqual(['b', 'C', 'a', 'B'].sort(compareText), ['B', 'C', 'a', 'b']);
 });
 
 

@@ -1,6 +1,6 @@
 import {
-    clickButton, createWindow, failStorage, pageLinks, pageText, round, setInput, tablesText, testGroups, testRun, testRunPortfolios,
-    testRunStocks, testStockData, testSymbols, testTargets
+    clickButton, createWindow, elementsText, failStorage, pageLinks, pageMessage, pageText, round, setInput, tablesText, testGroups,
+    testRun, testRunPortfolios, testRunStocks, testStockData, testSymbols, testTargets
 } from './helpers.js';
 import {groupsURL, stocksURL} from '../lib/stocks.js';
 import {loadRuns, saveGroups, saveRun} from '../lib/store.js';
@@ -30,13 +30,6 @@ function setForm(window, values) {
 function pageNotes(window) {
     return [...window.document.querySelectorAll('#app > p')].filter((paragraph) => paragraph.firstChild.nodeName === 'B').
         map((paragraph) => paragraph.textContent);
-}
-
-
-// Get the page's message - null if none
-function pageMessage(window) {
-    const message = window.document.querySelector('.message');
-    return message !== null ? message.textContent : null;
 }
 
 
@@ -71,7 +64,7 @@ test('newRunPage', async () => {
         [...window.document.querySelectorAll('option')].map((option) => [option.value, option.textContent, option.selected]),
         [['', 'Select a stock group', true], ['Test', 'Test (4 stocks)', false], ['Wide', 'Wide (8 stocks)', false]]
     );
-    assert.deepEqual([...window.document.querySelectorAll('label')].map((label) => label.textContent), [
+    assert.deepEqual(elementsText(window.document, 'label'), [
         'Stock group',
         'Name',
         'End month of the analysis period, "YYYY-MM" (blank for the latest)',

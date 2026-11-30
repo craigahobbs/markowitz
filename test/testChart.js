@@ -1,6 +1,7 @@
 import {lineChart, linearAxis, logAxis, monthAxis} from '../lib/chart.js';
 import {JSDOM} from 'jsdom';
 import {strict as assert} from 'node:assert';
+import {elementsText} from './helpers.js';
 import {monthIndex} from '../lib/stocks.js';
 import {renderElements} from '../lib/dom.js';
 import test from 'node:test';
@@ -121,10 +122,10 @@ test('lineChart', () => {
     // The grid lines, the tick labels, and the axis labels
     assert.equal(chart.querySelectorAll('line.grid').length, 6 + 5);
     assert.deepEqual(
-        [...chart.querySelectorAll('text.tick')].map((tick) => tick.textContent),
+        elementsText(chart, 'text.tick'),
         ['0', '2', '4', '6', '8', '10', '1', '1.5', '2', '2.5', '3']
     );
-    assert.deepEqual([...chart.querySelectorAll('text.label')].map((label) => label.textContent), ['Target Return (%)', 'Risk (%)']);
+    assert.deepEqual(elementsText(chart, 'text.label'), ['Target Return (%)', 'Risk (%)']);
 });
 
 
