@@ -1,5 +1,7 @@
 # Markowitz
 
+**[Open the Markowitz application](https://craigahobbs.github.io/markowitz/)**
+
 Markowitz is a portfolio analyzer: for a group of stocks (e.g. the S&P 100), it computes the minimum-risk portfolio
 for each of a set of target annual returns, the method of [Harry Markowitz](https://grokipedia.com/page/Harry_Markowitz).
 
