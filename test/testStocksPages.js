@@ -14,8 +14,8 @@ test('stocksPage', async () => {
     await main(window);
     assert.equal(window.document.title, 'Stocks');
     assert.equal(pageText(window).includes(
-        'The monthly prices of 7 stocks - the stock groups\' stocks - through 2023-04, adjusted for splits and dividends. They ' +
-        `were downloaded from Yahoo Finance on ${testCreatedText}.`
+        'The monthly prices of 7 stocks - the stock groups\' stocks - from 2020-01 through 2023-04, adjusted for splits and ' +
+        `dividends. They were downloaded from Yahoo Finance on ${testCreatedText}.`
     ), true);
     assert.deepEqual(tablesText(window), [[
         ['Stock', 'Name', 'First Month', 'Last Month', 'Months'],

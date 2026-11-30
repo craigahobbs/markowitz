@@ -90,6 +90,7 @@ test('loadData', async () => {
     });
     assert.deepEqual(urls, [stocksURL, groupsURL]);
     assert.equal(data.updated, testCreated);
+    assert.equal(data.firstMonth, '2020-01');
     assert.equal(data.lastMonth, '2023-04');
     assert.deepEqual([...data.stocks.keys()], ['A', 'B', 'C', 'D', 'GAP', 'NEW', 'OLD']);
     assert.deepEqual({...data.stocks.get('NEW'), 'prices': null}, {

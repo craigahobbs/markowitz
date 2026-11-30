@@ -85,7 +85,7 @@ git commit -m 'Update the stock data' data/stocks.json
 git push
 ~~~
 
-Every page shows the latest month with prices and the date the stock data was updated.
+Every page shows the earliest and the latest months with prices, and the date the stock data was updated.
 
 
 ## Hosting

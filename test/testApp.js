@@ -27,7 +27,7 @@ test('main', async () => {
     assert.equal(window.document.title, 'Markowitz');
     assert.equal(window.document.querySelector('h1').textContent, 'Markowitz');
     assert.equal(pageText(window).includes('There are no runs.'), true);
-    assert.equal(window.document.querySelector('nav .note').textContent, 'Prices through 2023-04 - updated 2026-10-10');
+    assert.equal(window.document.querySelector('nav .note').textContent, 'Prices from 2020-01 through 2023-04 - updated 2026-10-10');
     assert.deepEqual(scrolls, [[0, 0]]);
 });
 

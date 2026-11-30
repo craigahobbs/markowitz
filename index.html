@@ -95,16 +95,19 @@
         color: inherit;
         font: inherit;
     }
-    button {
+    button, a.button {
+        display: inline-block;
         padding: 0.35em 0.9em;
         border: 1px solid var(--border);
         border-radius: 4px;
         background: var(--surface);
         color: inherit;
         font: inherit;
+        line-height: 1.5;
+        text-decoration: none;
         cursor: pointer;
     }
-    button:hover {
+    button:hover, a.button:hover {
         border-color: var(--accent);
     }
     progress {

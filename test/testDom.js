@@ -1,4 +1,4 @@
-import {button, html, link, renderElements, svg, table, text, textInput} from '../lib/dom.js';
+import {button, buttonLink, html, link, renderElements, svg, table, text, textInput} from '../lib/dom.js';
 import {JSDOM} from 'jsdom';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
@@ -38,6 +38,11 @@ test('renderElements, svg', () => {
 
 test('link', () => {
     assert.equal(render(link('A <link>', '#page=stocks')).innerHTML, '<a href="#page=stocks">A &lt;link&gt;</a>');
+});
+
+
+test('buttonLink', () => {
+    assert.equal(render(buttonLink('Run Again', '#page=new')).innerHTML, '<a href="#page=new" class="button">Run Again</a>');
 });
 
 

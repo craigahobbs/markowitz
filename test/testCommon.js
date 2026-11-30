@@ -35,7 +35,8 @@ test('renderPage', async () => {
         window.document.getElementById('app').innerHTML,
         '<h1>A &lt;Title&gt;</h1>' +
         '<nav><span><a href="#">Runs</a> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
-        '<a href="#page=groups">Groups</a></span><span class="note">Prices through 2023-04 - updated 2026-10-10</span></nav>' +
+        '<a href="#page=groups">Groups</a></span>' +
+        '<span class="note">Prices from 2020-01 through 2023-04 - updated 2026-10-10</span></nav>' +
         '<p>The content.</p>'
     );
 
@@ -46,7 +47,8 @@ test('renderPage', async () => {
         '<p><a href="#page=stocks">Back</a></p>' +
         '<h1>Title</h1>' +
         '<nav><span><a href="#">Runs</a> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
-        '<a href="#page=groups">Groups</a></span><span class="note">Prices through 2023-04 - updated 2026-10-10</span></nav>' +
+        '<a href="#page=groups">Groups</a></span>' +
+        '<span class="note">Prices from 2020-01 through 2023-04 - updated 2026-10-10</span></nav>' +
         '<p class="message">A &lt;message&gt;.</p>'
     );
 });
