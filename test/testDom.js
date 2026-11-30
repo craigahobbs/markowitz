@@ -1,4 +1,4 @@
-import {button, buttonLink, html, link, renderElements, svg, table, text, textInput} from '../lib/dom.js';
+import {button, buttonLink, html, link, renderElements, rightColumns, svg, table, text, textInput} from '../lib/dom.js';
 import {JSDOM} from 'jsdom';
 import {strict as assert} from 'node:assert';
 import test from 'node:test';
@@ -47,7 +47,12 @@ test('buttonLink', () => {
 });
 
 
-test('table, no right fields', () => {
+test('rightColumns', () => {
+    assert.deepEqual(rightColumns(['Risk', 'Stocks']), {'Risk': 'right', 'Stocks': 'right'});
+});
+
+
+test('table, no classes', () => {
     assert.equal(
         render(table(['Group'], [['Dow 30']])).innerHTML,
         '<div class="table"><table><thead><tr><th>Group</th></tr></thead><tbody><tr><td>Dow 30</td></tr></tbody></table></div>'
@@ -89,7 +94,7 @@ test('textInput', () => {
 
 
 test('table', () => {
-    const root = render(table(['Stock', 'Months'], [[link('IBM', '#symbol=IBM'), '777'], ['K<O>', '501']], ['Months']));
+    const root = render(table(['Stock', 'Months'], [[link('IBM', '#symbol=IBM'), '777'], ['K<O>', '501']], {'Months': 'right'}));
     assert.equal(
         root.innerHTML,
         '<div class="table"><table>' +

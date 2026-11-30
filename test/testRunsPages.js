@@ -51,10 +51,16 @@ test('runsPage', async () => {
     assert.equal(window.document.title, 'Markowitz');
     assert.deepEqual(tablesText(window), [[
         ['Run', 'Created', 'Stocks', 'Group', 'Analysis Period', 'Targets'],
-        ['Later', '2026-10-10 12:31', '4', 'Test', '36 months to 2023-01', '5.00%'],
+        ['Later', '2026-10-10 12:31', '4', 'Test', '36 months to 2023-01', '5%'],
         ['Blue <Chips>', testCreatedText, '4', 'Test', '36 months to 2023-01', '6.17%, 19.56%, 151.82%']
     ]]);
     assert.deepEqual(pageLinks(window).slice(4), [['Later', '#page=run&id=r2'], ['Blue <Chips>', '#page=run&id=r1']]);
+
+    // The stocks are right-aligned, and the targets wrap
+    assert.deepEqual(
+        [...window.document.querySelectorAll('tbody tr:first-child td')].map((cell) => cell.getAttribute('class')),
+        [null, null, 'right', null, null, 'wrap']
+    );
     assert.equal(pageText(window).includes('Runs are stored in this browser.'), true);
 
     // Save the runs
@@ -218,10 +224,10 @@ test('runPage, one portfolio', async () => {
     assert.deepEqual(tablesText(window), [
         [
             ['Target Return', 'Realized Return', 'Risk', 'Stocks', 'Deleted'],
-            ['5.00%', '', '2.00%', '1', '0']
+            ['5%', '', '2.00%', '1', '0']
         ],
         [
-            ['Stock', '5.00%'],
+            ['Stock', '5%'],
             ['A', '100.00%'],
             ['B', ''],
             ['C', ''],

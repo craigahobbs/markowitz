@@ -1,6 +1,6 @@
 import {
     allGroups, argsURL, datetimeText, errorMessage, findGroup, groupStocks, inputValue, labeled, messageBox, parseArgs, percentText,
-    periodText, plural, renderPage, saveFile, stockLink, stocksTable, summaryList
+    periodText, plural, renderPage, saveFile, stockLink, stocksTable, summaryList, targetText
 } from '../lib/common.js';
 import {createWindow, elementsText, pageLinks, pageText, tablesText, testCreated, testCreatedText, testRun} from './helpers.js';
 import {html, text} from '../lib/dom.js';
@@ -185,6 +185,14 @@ test('plural', () => {
 test('percentText', () => {
     assert.equal(percentText(5), '5.00%');
     assert.equal(percentText(-12.3456), '-12.35%');
+});
+
+
+test('targetText', () => {
+    assert.equal(targetText(5), '5%');
+    assert.equal(targetText(7.5), '7.5%');
+    assert.equal(targetText(6.167781186), '6.17%');
+    assert.equal(targetText(-0.5), '-0.5%');
 });
 
 
