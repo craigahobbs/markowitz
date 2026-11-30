@@ -11,9 +11,8 @@ brand-new IBM mainframe at OSU - which could handle at most 52 stocks. See
 
 Markowitz is a statically hosted JavaScript application - there is no server, it has no dependencies, and there is no
 build: the repository is the site. The stocks' monthly prices are a static data file, downloaded from Yahoo Finance and
-committed. Runs are computed
-in the browser (in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)) and stored in the
-browser's local storage, and can be saved to disk and loaded from it.
+committed. Runs are computed in the browser and stored in its local storage, and can be saved to disk and loaded from
+it.
 
 
 ## The analysis
