@@ -7,7 +7,8 @@ for each of a set of target annual returns, the method of [Harry Markowitz](http
 
 Its analysis is a port of Program HOBBS, a Fortran 2.1 program written in 1967 to test the Markowitz method on a
 brand-new IBM mainframe at OSU - which could handle at most 52 stocks. See
-[the original program](original/#readme), and an email from its author describing it.
+[the original program](https://github.com/craigahobbs/markowitz/tree/main/original#readme), and an email from its
+author describing it.
 
 Markowitz is a statically hosted JavaScript application - there is no server, it has no dependencies, and there is no
 build: the repository is the site. The stocks' monthly prices are a static data file, downloaded from Yahoo Finance and
