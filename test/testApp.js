@@ -62,7 +62,7 @@ test('main, no stock data', async () => {
     const app = await main(window);
     assert.equal(app.data, null);
     assert.equal(window.document.title, 'Blue <Chips>');
-    assert.equal(window.document.querySelector('nav').innerHTML.endsWith('<a href="#page=groups">Groups</a></span>'), true);
+    assert.equal(window.document.querySelector('nav').innerHTML.endsWith('>About</a></span>'), true);
 
     // The other pages do
     window.location.hash = '#page=stocks';

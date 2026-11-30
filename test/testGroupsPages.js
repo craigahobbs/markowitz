@@ -111,12 +111,13 @@ test('groupPage', async () => {
         'Type: Built-in',
         'Stocks without prices: XYZ'
     ]);
-    assert.deepEqual(pageLinks(window).slice(0, 6), [
+    assert.deepEqual(pageLinks(window).slice(0, 7), [
         ['Back', '#page=groups'],
         ['Runs', '#'],
         ['New Run', '#page=new'],
         ['Stocks', '#page=stocks'],
         ['Groups', '#page=groups'],
+        ['About', 'https://github.com/craigahobbs/markowitz#readme'],
         ['New Run', '#page=new&group=Wide']
     ]);
     assert.deepEqual([...window.document.querySelectorAll('button')].map((button) => button.textContent), []);

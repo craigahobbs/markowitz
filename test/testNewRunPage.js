@@ -265,7 +265,7 @@ test('newRunPage, start run', async () => {
     // The running run's progress, and its analysis worker
     assert.equal(window.document.title, 'New Run');
     assert.equal(pageText(window).includes('Running "Test Run"... Computed 0 of 3 portfolios.'), true);
-    assert.deepEqual(pageLinks(window).map(([label]) => label), ['Runs', 'New Run', 'Stocks', 'Groups']);
+    assert.deepEqual(pageLinks(window).map(([label]) => label), ['Runs', 'New Run', 'Stocks', 'Groups', 'About']);
     const progress = window.document.querySelector('progress');
     assert.deepEqual([progress.getAttribute('max'), progress.getAttribute('value')], ['3', '0']);
     assert.equal(window.workers.length, 1);

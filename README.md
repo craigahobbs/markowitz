@@ -41,7 +41,7 @@ recommended.
 
 ## The application
 
-The application's pages:
+The application's pages - each has the menu, with an **About** link to this page:
 
 - **Runs** - the runs, most recent first. Runs are stored in the browser - **Save All Runs** saves them to a file, and
   **Load Runs** loads runs files (a loaded run replaces the run with its ID).

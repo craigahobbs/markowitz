@@ -34,8 +34,8 @@ test('renderPage', async () => {
     assert.equal(
         window.document.getElementById('app').innerHTML,
         '<h1>A &lt;Title&gt;</h1>' +
-        '<nav><span><a href="#">Runs</a> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
-        '<a href="#page=groups">Groups</a></span>' +
+        '<nav><span><b aria-current="page">Runs</b> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
+        '<a href="#page=groups">Groups</a> | <a href="https://github.com/craigahobbs/markowitz#readme">About</a></span>' +
         '<span class="note">Prices from 2020-01 through 2023-04 - updated 2026-10-10</span></nav>' +
         '<p>The content.</p>'
     );
@@ -46,11 +46,38 @@ test('renderPage', async () => {
         window.document.getElementById('app').innerHTML,
         '<p><a href="#page=stocks">Back</a></p>' +
         '<h1>Title</h1>' +
-        '<nav><span><a href="#">Runs</a> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
-        '<a href="#page=groups">Groups</a></span>' +
+        '<nav><span><b aria-current="page">Runs</b> | <a href="#page=new">New Run</a> | <a href="#page=stocks">Stocks</a> | ' +
+        '<a href="#page=groups">Groups</a> | <a href="https://github.com/craigahobbs/markowitz#readme">About</a></span>' +
         '<span class="note">Prices from 2020-01 through 2023-04 - updated 2026-10-10</span></nav>' +
         '<p class="message">A &lt;message&gt;.</p>'
     );
+});
+
+
+test('renderPage, menu', async () => {
+    // A menu item's page - its menu item isn't a link
+    const menus = {};
+    for (const hash of ['', '#page=runs', '#page=new', '#page=stocks', '#page=groups', '#page=new&group=Test', '#page=stock&symbol=A',
+        '#page=unknown']) {
+        const window = createWindow(hash);
+        await main(window);
+        menus[hash] = [
+            [...window.document.querySelectorAll('nav [aria-current="page"]')].map((item) => item.textContent).join(),
+            [...window.document.querySelectorAll('nav a[href^="#"]')].map((item) => item.textContent).join()
+        ];
+        const about = window.document.querySelector('nav a:last-child');
+        assert.deepEqual([about.textContent, about.getAttribute('href')], ['About', 'https://github.com/craigahobbs/markowitz#readme']);
+    }
+    assert.deepEqual(menus, {
+        '': ['Runs', 'New Run,Stocks,Groups'],
+        '#page=runs': ['Runs', 'New Run,Stocks,Groups'],
+        '#page=new': ['New Run', 'Runs,Stocks,Groups'],
+        '#page=stocks': ['Stocks', 'Runs,New Run,Groups'],
+        '#page=groups': ['Groups', 'Runs,New Run,Stocks'],
+        '#page=new&group=Test': ['', 'Runs,New Run,Stocks,Groups'],
+        '#page=stock&symbol=A': ['', 'Runs,New Run,Stocks,Groups'],
+        '#page=unknown': ['', 'Runs,New Run,Stocks,Groups']
+    });
 });
 
 

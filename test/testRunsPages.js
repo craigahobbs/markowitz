@@ -142,12 +142,13 @@ test('runPage', async () => {
         'Projection: 3 months',
         `Created: ${testCreatedText}`
     ]);
-    assert.deepEqual(pageLinks(window).slice(0, 7), [
+    assert.deepEqual(pageLinks(window).slice(0, 8), [
         ['Back', '#'],
         ['Runs', '#'],
         ['New Run', '#page=new'],
         ['Stocks', '#page=stocks'],
         ['Groups', '#page=groups'],
+        ['About', 'https://github.com/craigahobbs/markowitz#readme'],
         ['Test', '#page=group&group=Test'],
         ['Run Again', '#page=new&id=r1']
     ]);
