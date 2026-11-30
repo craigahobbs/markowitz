@@ -6,7 +6,7 @@ Markowitz is a portfolio analyzer: for a group of stocks (e.g. the S&P 100), it 
 for each of a set of target annual returns, the method of [Harry Markowitz](https://grokipedia.com/page/Harry_Markowitz).
 
 Its analysis is a port of Program HOBBS, a Fortran 2.1 program written in 1967 to test the Markowitz method on a
-brand-new IBM mainframe at OSU - which could handle at most 52 stocks. See
+brand-new Control Data 3300 mainframe at Oregon State University - which could handle at most 52 stocks. See
 [the original program](https://github.com/craigahobbs/markowitz/tree/main/original#readme), and an email from its
 author describing it.
 
