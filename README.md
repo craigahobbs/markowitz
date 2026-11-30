@@ -7,9 +7,11 @@ Its analysis is a port of Program HOBBS, a Fortran 2.1 program written in 1967 t
 brand-new IBM mainframe at OSU - which could handle at most 52 stocks. See
 [the original program](original/#readme), and an email from its author describing it.
 
-Markowitz is a full-stack [BareScript](https://craigahobbs.github.io/bare-script/language/) application: a schema-validated
-JSON API backend, served by Python, and a [MarkdownUp](https://craigahobbs.github.io/markdown-up/) frontend that calls
-it. Stock prices are downloaded from Yahoo Finance and stored in [CouchDB](https://couchdb.apache.org/).
+Markowitz is a statically hosted JavaScript application - there is no server, it has no dependencies, and there is no
+build: the repository is the site. The stocks' monthly prices are a static data file, downloaded from Yahoo Finance and
+committed. Runs are computed
+in the browser (in a [Web Worker](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API)) and stored in the
+browser's local storage, and can be saved to disk and loaded from it.
 
 
 ## The analysis
@@ -35,107 +37,107 @@ short price histories. The new run form computes each group's minimum and recomm
 recommended.
 
 
-## Requirements
+## The application
 
-- Python 3 - `make` builds a virtual environment with [bare-script](https://pypi.org/project/bare-script/) and
-  [waitress](https://pypi.org/project/waitress/)
-- [CouchDB](https://couchdb.apache.org/) 3, running locally (e.g. `brew install couchdb`)
+The application's pages:
 
-
-## Setup
-
-For step-by-step instructions to install and run Markowitz on a Mac, see [SETUP.md](https://github.com/craigahobbs/markowitz/blob/main/SETUP.md).
-
-The application reads its configuration from environment variables:
-
-| Variable | Description |
-| --- | --- |
-| `MARKOWITZ_COUCH_CREDENTIALS` | The CouchDB admin's credentials, `user:password` (required) |
-| `MARKOWITZ_COUCH_URL` | The CouchDB database URL (default is `http://127.0.0.1:5984/markowitz`) |
-
-CouchDB 3 doesn't start without an admin - add one to the `[admins]` section of its `local.ini` file (for Homebrew,
-in `$(brew --prefix couchdb)/etc/local.d/`), and start CouchDB (e.g. `brew services start couchdb`). Then initialize
-the database:
-
-~~~sh
-export MARKOWITZ_COUCH_CREDENTIALS='admin:password'
-make init
-~~~
-
-`make init` adds the admin (if CouchDB has none), creates the database, saves the built-in stock groups, and downloads
-their stocks' prices - about 500 stocks, in a minute or two. Running it again updates the groups and the prices.
-
-The built-in stock groups are in [admin/markowitzGroups.json](admin/markowitzGroups.json) - edit it to update an
-index's members (Yahoo Finance symbols, e.g. "BRK-B"):
-
-| Group | Stocks |
-| --- | --: |
-| Dow 30 | 30 |
-| Magnificent 7 | 7 |
-| Nasdaq-100 | 101 |
-| S&P 100 | 101 |
-| S&P 500 | 503 |
-
-The S&P 500's recommended analysis period is long - 456 months, from 1988 - so its run has 228 stocks, and takes about
-a second per target return's portfolio. A run shows its progress, a portfolio at a time.
-
-
-## Running
-
-~~~sh
-make run
-~~~
-
-Open <http://127.0.0.1:8080/>. `make run` fails, before starting the server, if CouchDB isn't running or the database
-doesn't exist. The application's pages:
-
-- **Runs** - the runs, most recent first
+- **Runs** - the runs, most recent first. Runs are stored in the browser - **Save All Runs** saves them to a file, and
+  **Load Runs** loads runs files (a loaded run replaces the run with its ID).
 - **New Run** - select a stock group, and the analysis period (the months default to the group's recommended
   months), projection months, and target returns. The excluded stocks - the group's stocks without a price for every
-  month of the analysis period - are updated when the group, end month, or months change, and can be edited.
+  month of the analysis period - are updated when the group, end month, or months change, and can be edited. A
+  running run shows its progress, a portfolio at a time, and can be stopped.
 - **Run** - the portfolios, the efficient frontier chart, the allocations, the stocks' statistics, and the excluded
-  stocks and why they were excluded
-- **Stocks** - download and update stocks' prices: stock symbols, a group's stocks, or every stock, showing the
-  update's progress
-- **Groups** - create, edit, and delete stock groups, and update a group's stocks
+  stocks and why they were excluded. **Save** saves the run to a file.
+- **Stocks** - the stocks with prices, and each stock's monthly price chart
+- **Groups** - the stock groups. The built-in groups can't be changed. Custom groups - of any of the built-in groups'
+  stocks - are created, edited, and deleted here, and are stored in the browser.
 
-The API documentation is at <http://127.0.0.1:8080/doc/>.
+
+## The stock data
+
+The stock data is two static files, in `data/`:
+
+- [data/groups.json](data/groups.json) - the built-in stock groups. Edit it to update an index's members (Yahoo
+  Finance symbols, e.g. "BRK-B"), or to add a group - the stocks with prices are the built-in groups' stocks.
+
+  | Group | Stocks |
+  | --- | --: |
+  | Dow 30 | 30 |
+  | Magnificent 7 | 7 |
+  | Nasdaq-100 | 101 |
+  | S&P 100 | 101 |
+  | S&P 500 | 503 |
+
+- [data/stocks.json](data/stocks.json) - the stocks' monthly prices (month-end, adjusted for splits and dividends),
+  downloaded from Yahoo Finance's chart API by `make data` - about 500 stocks in about a minute. The month of the
+  latest trade is incomplete, so the prices end with the prior month.
+
+A browser can't download prices from Yahoo Finance itself (its API doesn't allow cross-origin requests), so the prices
+are updated by downloading them again, and committing and pushing the stock data. A GitHub Actions workflow,
+[.github/workflows/data.yml](.github/workflows/data.yml), does that on the 5th of each month - after the new month's
+first trade, so the prior month's prices are complete - and can be run from the repository's "Actions" tab. To update
+them by hand:
+
+~~~sh
+make data
+git commit -m 'Update the stock data' data/stocks.json
+git push
+~~~
+
+Every page shows the latest month with prices and the date the stock data was updated.
+
+
+## Hosting
+
+The repository is the site - `index.html`, `lib/`, and `data/` are served as they are, so there is no build and no
+`gh-pages` branch. [GitHub Pages](https://pages.github.com/) serves the `main` branch's root (the repository's
+"Settings", "Pages", "Deploy from a branch"), and a push to `main` publishes it. The `.nojekyll` file serves the files
+without processing them. A push by a workflow doesn't publish the site, so the stock data workflow requests the
+publish itself.
 
 
 ## Development
 
+Markowitz is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) project. It needs
+[Node.js](https://nodejs.org/) (22 or later) and `make` - and Python 3, to serve the application locally.
+
 | Command | Description |
 | --- | --- |
-| `make commit` | Run the unit tests and lint - the gate before committing |
-| `make test` | Run the unit tests (`make test-backend` or `make test-frontend` runs one suite, `TEST=<name>` one test) |
-| `make lint` | Lint every script (`make lint-backend` or `make lint-frontend` lints one side) |
-| `make run` | Serve the application at <http://127.0.0.1:8080/> (`HOST` and `PORT` override) |
-| `make init` | Initialize the database - see [Setup](#setup) |
-| `make reset` | Delete and re-create the database, with the built-in stock groups - **destructive** (`make init` downloads the prices) |
-| `make clean` | Remove the build directory and the downloaded python-build `Makefile.tool` |
+| `make commit` | Run the unit tests, lint, documentation, and coverage - the gate before committing |
+| `make test` | Run the unit tests (`TEST=<name>` runs one test) |
+| `make lint` | Lint the application, the stock data tool, and the unit tests |
+| `make cover` | Run the unit tests with coverage - it fails under 100% |
+| `make run` | Serve the application at <http://localhost:8000/> |
+| `make data` | Download the stock data, `data/stocks.json`, again |
+| `make clean` | Remove the build directory and the downloaded javascript-build files |
 
-The unit tests must pass with 100% coverage. They run with `systemFetch` mocked - no CouchDB or network access.
+The unit tests run with [jsdom](https://www.npmjs.com/package/jsdom) as the browser - no network access. The only npm
+packages are javascript-build's development dependencies.
 
 The project layout:
 
 | Path | Description |
 | --- | --- |
-| `backend/markowitz.bare` | The backend - the API's action functions and the WSGI application |
-| `backend/markowitzAnalysis.bare` | The Markowitz portfolio analysis - a port of the original program |
-| `backend/markowitzCouch.bare` | The CouchDB database helpers |
-| `backend/markowitzYahoo.bare` | The Yahoo Finance stock price download |
-| `admin/markowitzAdmin.bare` | The database administration commands - `python3 wsgi.py check\|init\|reset` |
-| `admin/markowitzGroups.json` | The built-in stock groups |
-| `frontend/markowitz.bare` | The MarkdownUp frontend application |
-| `frontend/markowitzCommon.bare` | The frontend's common page helpers |
-| `frontend/markowitzGroups.bare` | The groups and group pages |
-| `frontend/markowitzNewRun.bare` | The new run page |
-| `frontend/markowitzRuns.bare` | The runs and run pages, and a running run's progress |
-| `frontend/markowitzStocks.bare` | The stocks and stock pages, and stock updates |
-| `frontend/markowitzTypes.bare` | The API's [Schema Markdown](https://craigahobbs.github.io/schema-markdown-js/language/) types, shared by the backend and frontend |
-| `frontend/markowitzUtil.bare` | The month, symbol, and run stock selection helpers, shared by the backend and frontend |
-| `wsgi.py` | The WSGI application, and the database administration command-line interface |
-| `test/` | The backend and frontend unit tests |
+| `index.html` | The application's page and styles |
+| `lib/app.js` | The application - `main(window)` loads the stock data and renders the location's page |
+| `lib/analysis.js` | The Markowitz portfolio analysis - a port of the original program |
+| `lib/worker.js` | The analysis Web Worker |
+| `lib/stocks.js` | The stock symbols, months, stocks' monthly prices, and the stock data's loading |
+| `lib/runs.js` | A run's stock selection, analysis period months, creation, and the runs file |
+| `lib/store.js` | The browser's local storage - the runs and the custom stock groups |
+| `lib/common.js` | The pages' common helpers |
+| `lib/runsPages.js` | The runs and run pages |
+| `lib/newRunPage.js` | The new run page, and a running run's progress |
+| `lib/stocksPages.js` | The stocks and stock pages |
+| `lib/groupsPages.js` | The groups and group pages |
+| `lib/dom.js` | Element models - the pages' rendering |
+| `lib/chart.js` | Line charts |
+| `tools/data.js` | The stock data tool - the Yahoo Finance stock price download |
+| `data/groups.json` | The built-in stock groups |
+| `data/stocks.json` | The stock data - the stocks' monthly prices |
+| `.github/workflows/data.yml` | The monthly stock data update |
+| `test/` | The unit tests |
 | `original/` | The 1967 Fortran program |
 
 See [CLAUDE.md](CLAUDE.md) for more on the project's structure and conventions.

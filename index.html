@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markowitz</title>
+<meta name="description" content="Markowitz portfolio analyzer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230969da'/%3E%3Cpath d='M6 23 L13 14 L19 18 L26 8' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="modulepreload" href="lib/app.js">
+<style>
+    :root {
+        --text: #1f2328;
+        --muted: #59636e;
+        --background: #ffffff;
+        --surface: #f6f8fa;
+        --border: #d1d9e0;
+        --accent: #0969da;
+        --accent-text: #ffffff;
+        color-scheme: light dark;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --text: #f0f6fc;
+            --muted: #9198a1;
+            --background: #0d1117;
+            --surface: #151b23;
+            --border: #3d444d;
+            --accent: #4493f8;
+            --accent-text: #0d1117;
+        }
+    }
+    * {
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    #app {
+        max-width: 60em;
+        margin: 0 auto;
+        padding: 1.5em 1em 4em;
+    }
+    h1 {
+        margin: 0 0 0.25em;
+        font-size: 2em;
+        line-height: 1.2;
+    }
+    h2 {
+        margin: 1.5em 0 0.5em;
+        padding-bottom: 0.2em;
+        border-bottom: 1px solid var(--border);
+        font-size: 1.4em;
+    }
+    p, ul {
+        margin: 0 0 1em;
+    }
+    a {
+        color: var(--accent);
+    }
+    nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.25em 1.5em;
+        align-items: baseline;
+        margin: 0 0 1.5em;
+    }
+    .message {
+        padding: 0.6em 0.9em;
+        border: 1px solid var(--border);
+        border-left: 4px solid var(--accent);
+        border-radius: 4px;
+        background: var(--surface);
+        font-weight: 600;
+    }
+    .note {
+        color: var(--muted);
+        font-size: 0.9em;
+    }
+
+    /* Forms */
+    label {
+        font-weight: 600;
+    }
+    input[type="text"], select {
+        max-width: 100%;
+        margin-top: 0.2em;
+        padding: 0.35em 0.5em;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--background);
+        color: inherit;
+        font: inherit;
+    }
+    button {
+        padding: 0.35em 0.9em;
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        background: var(--surface);
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+    button:hover {
+        border-color: var(--accent);
+    }
+    progress {
+        width: 30em;
+        max-width: 100%;
+        vertical-align: middle;
+    }
+
+    /* Tables - a wide table scrolls */
+    .table {
+        margin: 0 0 1em;
+        overflow-x: auto;
+    }
+    table {
+        border-collapse: collapse;
+    }
+    th, td {
+        padding: 0.3em 0.75em;
+        border: 1px solid var(--border);
+        text-align: left;
+        white-space: nowrap;
+    }
+    th {
+        background: var(--surface);
+    }
+    th.right, td.right {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Charts */
+    .chart {
+        display: block;
+        width: 100%;
+        max-width: 50em;
+        height: auto;
+        margin: 0 0 1em;
+    }
+    .chart .grid {
+        stroke: var(--border);
+        stroke-width: 1;
+    }
+    .chart .tick, .chart .label {
+        fill: var(--muted);
+        font-size: 13px;
+    }
+    .chart .label {
+        fill: var(--text);
+        font-weight: 600;
+    }
+    .chart .line {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 2;
+        stroke-linejoin: round;
+    }
+    .chart .marker {
+        fill: var(--accent);
+    }
+</style>
+</head>
+<body>
+<main id="app">
+    <p>Loading...</p>
+    <noscript><p>Markowitz needs JavaScript.</p></noscript>
+</main>
+<script type="module">
+    import {main} from './lib/app.js';
+    main(window);
+</script>
+</body>
+</html>

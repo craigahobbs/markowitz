@@ -1,0 +1,43 @@
+# Update the stock data, monthly - download the stocks' prices ("make data"), commit and push them, and publish the site
+name: Update the stock data
+
+on:
+  # The 5th of each month. The month of a stock's latest trade is incomplete, so a month's prices are downloaded only
+  # after the next month's first trade - the 4th, at the latest (a weekend and a holiday).
+  schedule:
+    - cron: '17 12 5 * *'
+
+  # The "Run workflow" button
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+
+      # It fails, and nothing is committed, if no stock's prices are downloaded - a stock whose download fails keeps
+      # its prices
+      - name: Download the stock data
+        run: make data
+
+      - name: Commit and push the stock data
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Update the stock data' data/stocks.json
+          git push
+
+      # A workflow's push doesn't start a GitHub Pages build, so request one
+      - name: Publish the site
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
