@@ -9,7 +9,6 @@ endef
 WGET_CMD = if command -v wget >/dev/null 2>&1; then wget -q -c $(1); else curl -f -Os $(1); fi
 $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/Makefile.base))
 $(eval $(call WGET, https://craigahobbs.github.io/javascript-build/jsdoc.json))
-$(eval $(call WGET, https://craigahobbs.github.io/javascript-build/eslint.config.js))
 
 
 # The site is the repository - GitHub Pages serves the main branch - so there is nothing to publish (make gh-pages)
@@ -22,12 +21,12 @@ include Makefile.base
 
 
 # The stock data tool is linted and covered too
-ESLINT_ARGS := $(ESLINT_ARGS) tools/
+LINT_ARGS := $(LINT_ARGS) tools/
 C8_ARGS := $(C8_ARGS) --src tools/
 
 
 clean:
-	rm -rf Makefile.base jsdoc.json eslint.config.js
+	rm -rf Makefile.base jsdoc.json
 
 
 help:
