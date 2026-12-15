@@ -1,5 +1,7 @@
 # Markowitz
 
+[![Responsible Maintenance](https://craigahobbs.github.io/responsible-maintenance/badge.svg)](https://craigahobbs.github.io/responsible-maintenance/)
+
 **[Open the Markowitz application](https://craigahobbs.github.io/markowitz/)**
 
 Markowitz is a portfolio analyzer: for a group of stocks (e.g. the S&P 100), it computes the minimum-risk portfolio
@@ -101,8 +103,9 @@ publish itself.
 
 ## Development
 
-Markowitz is a [javascript-build](https://github.com/craigahobbs/javascript-build#readme) project. It needs
-[Node.js](https://nodejs.org/) (22 or later) and `make` - and Python 3, to serve the application locally.
+Markowitz is developed using [javascript-build](https://github.com/craigahobbs/javascript-build#readme). It needs
+[Node.js](https://nodejs.org/) (22.22 or later - an up-to-date 22, 24, or 26) and `make` - and Python 3, to serve the
+application locally.
 
 | Command | Description |
 | --- | --- |
