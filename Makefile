@@ -22,7 +22,7 @@ include Makefile.base
 
 # The stock data tool is linted and covered too
 LINT_ARGS := $(LINT_ARGS) tools/
-C8_ARGS := $(C8_ARGS) --src tools/
+COVER_ARGS := $(COVER_ARGS) --test-coverage-include='tools/**'
 
 
 clean:

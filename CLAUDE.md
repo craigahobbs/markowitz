@@ -15,7 +15,7 @@ Local Makefile overrides:
 - `GHPAGES_SRC` - empty: `make gh-pages` does nothing (the repository is the site - see "Hosting", below)
 - `USE_JSDOM` - jsdom is a development dependency (the application's tests)
 - `LINT_ARGS` - also `tools/`
-- `C8_ARGS` - also `tools/` (100% coverage of the stock data tool too)
+- `COVER_ARGS` - also `tools/` (100% coverage of the stock data tool too)
 
 Project-specific targets:
 
